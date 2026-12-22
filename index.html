@@ -8,62 +8,84 @@
 <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <style>
   *{box-sizing:border-box}
-  body{font-family:system-ui,-apple-system,sans-serif;background:#0b0e14;color:#eef1f6;margin:0;padding:16px 16px 96px}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#0b0e14;color:#eef1f6;margin:0;padding:16px 16px 40px}
   .head{display:flex;justify-content:space-between;align-items:center}
-  .brand{font-weight:700;font-size:18px}
-  .brand span{color:#2ea6ff}
+  .brand{font-weight:700;font-size:18px}.brand span{color:#2ea6ff}
   #ton-connect{transform:scale(.92);transform-origin:right center}
   .total{margin:26px 0 4px;font-size:13px;color:#8b94a7}
-  .balance{font-size:34px;font-weight:800;letter-spacing:-.5px}
+  .balance{font-size:32px;font-weight:800}
   .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
   .act{background:#151a24;border:1px solid #232b3a;border-radius:16px;padding:14px 4px;text-align:center;font-size:12px;color:#cfd6e4;cursor:pointer}
   .act .ic{font-size:20px;display:block;margin-bottom:6px}
-  .act:active{background:#1b2231}
   h2{font-size:15px;margin:18px 0 10px}
   .token{display:flex;align-items:center;gap:12px;background:#151a24;border:1px solid #232b3a;border-radius:16px;padding:14px;margin-bottom:10px}
   .dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:#0b0e14}
-  .token .name{font-weight:600}
-  .token .net{font-size:12px;color:#8b94a7}
-  .token .amt{margin-left:auto;font-weight:700;text-align:right}
-  .sheet{display:none;position:fixed;inset:auto 0 0 0;background:#121722;border-top:1px solid #232b3a;border-radius:20px 20px 0 0;padding:20px;z-index:5}
-  .sheet.open{display:block}
-  .sheet h3{margin:0 0 12px}
+  .token .name{font-weight:600}.token .net{font-size:12px;color:#8b94a7}
+  .token .amt{margin-left:auto;font-weight:700}
+  .sheet{display:none;position:fixed;inset:auto 0 0 0;background:#121722;border-top:1px solid #232b3a;border-radius:20px 20px 0 0;padding:20px;z-index:5;max-height:88vh;overflow:auto}
+  .sheet.open{display:block}.sheet h3{margin:0 0 6px}
   label{font-size:13px;color:#8b94a7;display:block;margin:12px 0 6px}
   input,select{width:100%;background:#0b0e14;border:1px solid #2a3347;color:#eef1f6;border-radius:12px;padding:13px;font-size:16px}
   .addr{word-break:break-all;font-size:12px;background:#0b0e14;border:1px solid #232b3a;border-radius:12px;padding:11px}
   button.main{width:100%;margin-top:16px;background:#2ea6ff;color:#fff;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700}
-  button.main:disabled{opacity:.45}
   button.ghost{width:100%;margin-top:8px;background:none;color:#8b94a7;border:0;padding:10px;font-size:14px}
-  #status{margin-top:12px;font-size:13px;color:#8b94a7;min-height:18px}
   .note{font-size:12px;color:#8b94a7;margin-top:14px;line-height:1.5}
 </style>
 </head>
 <body>
-<div class="head">
-  <div class="brand">xrocket<span>X</span>bsc</div>
-  <div id="ton-connect"></div>
-</div>
+<div class="head"><div class="brand">xrocket<span>X</span>bsc</div><div id="ton-connect"></div></div>
 <div class="total">Saldo bot kamu</div>
-<div class="balance" id="totalUsd">—</div>
+<div class="balance">Wallet</div>
 <div class="actions">
   <div class="act" id="actDeposit"><span class="ic">⬇️</span>Deposit</div>
-  <div class="act" data-bot="Withdraw"><span class="ic">⬆️</span>Withdraw</div>
-  <div class="act" data-bot="Invoice"><span class="ic">🧾</span>Invoice</div>
-  <div class="act" data-bot="Convert"><span class="ic">🔄</span>Convert</div>
+  <div class="act" id="actWithdraw"><span class="ic">⬆️</span>Withdraw</div>
+  <div class="act" id="actInvoice"><span class="ic">🧾</span>Invoice</div>
+  <div class="act" id="actConvert"><span class="ic">🔄</span>Convert</div>
 </div>
-<h2>Aset</h2>
-<div id="tokens"></div>
 <button class="main" id="connectBot">🔗 Connect wallet bot saya (xrocketXbsc)</button>
 <div class="addr" id="connected" style="display:none;margin-top:14px"></div>
-<p class="note">Saldo ditampilkan dari bot saat mini app dibuka. Connect wallet di kanan atas buat menghubungkan wallet GRAM kamu. Deposit dikirim manual ke alamat deposit kamu. Withdraw, invoice, dan convert dilakukan dari menu bot.</p>
+<h2>Aset</h2>
+<div id="tokens"></div>
+<p class="note">Withdraw, invoice, dan convert dari sini terkirim ke bot dan dieksekusi di chat. Convert meminta konfirmasi quote di chat bot. Deposit dikirim manual ke alamat deposit kamu.</p>
 
-<div class="sheet" id="sheet">
-  <h3>💎 Deposit GRAM</h3>
-  <label>Alamat deposit kamu</label>
-  <div class="addr" id="addr">-</div>
-  <p class="note">Kirim GRAM atau USDT (jetton GRAM) ke alamat di atas dari wallet mana pun, minimal 0.01. Saldo bot terkredit otomatis ±1 menit.</p>
-  <button class="ghost" id="close">Tutup</button>
-  <div id="status"></div>
+<div class="sheet" id="sheetDeposit">
+  <h3>💎 Deposit</h3>
+  <label>Alamat GRAM kamu</label><div class="addr" id="addrGram">-</div>
+  <label>Alamat BSC / Polygon kamu</label><div class="addr" id="addrEvm">-</div>
+  <p class="note">Kirim GRAM/USDT-GRAM ke alamat GRAM, atau BNB/USDT/USDC (BSC) dan POL/USDT/USDC (Polygon) ke alamat EVM. Minimal GRAM 0.01, saldo terkredit otomatis.</p>
+  <button class="ghost" data-close>Tutup</button>
+</div>
+<div class="sheet" id="sheetWithdraw">
+  <h3>⬆️ Withdraw</h3>
+  <label>Token</label><select id="wToken"></select>
+  <label>Jumlah</label><input id="wAmount" type="number" step="any" min="0" placeholder="0.1">
+  <label>Alamat tujuan</label><input id="wAddress" type="text" placeholder="0x… atau UQ…">
+  <label>Memo (khusus GRAM, opsional)</label><input id="wMemo" type="text">
+  <button class="main" id="wSend">Withdraw sekarang</button>
+  <button class="ghost" data-close>Tutup</button>
+</div>
+<div class="sheet" id="sheetInvoice">
+  <h3>🧾 Buat Invoice</h3>
+  <label>Jenis</label>
+  <select id="iKind">
+    <option value="single">Sekali bayar</option>
+    <option value="multi">Multi-akun · jumlah tetap</option>
+    <option value="free">Multi-akun · jumlah bebas</option>
+  </select>
+  <label>Token</label><select id="iToken"></select>
+  <label>Jumlah</label><input id="iAmount" type="number" step="any" min="0" placeholder="10">
+  <label>Keterangan</label><input id="iDesc" type="text" placeholder="Premium 1 bulan">
+  <button class="main" id="iSend">Buat invoice</button>
+  <button class="ghost" data-close>Tutup</button>
+</div>
+<div class="sheet" id="sheetConvert">
+  <h3>🔄 Convert (tanpa fee)</h3>
+  <label>Dari</label><select id="cFrom"></select>
+  <label>Ke</label><select id="cTo"></select>
+  <label>Jumlah</label><input id="cAmount" type="number" step="any" min="0" placeholder="1">
+  <button class="main" id="cSend">Minta quote convert</button>
+  <button class="ghost" data-close>Tutup</button>
+  <p class="note">Quote dan tombol konfirmasi muncul di chat bot, berlaku 60 detik.</p>
 </div>
 
 <script>
@@ -78,12 +100,57 @@
     `<div class="token"><div class="dot">${icons[t.sym] || '🪙'}</div>
      <div><div class="name">${t.sym}</div><div class="net">${nets[t.sym] || ''}</div></div>
      <div class="amt">${t.amt}</div></div>`).join('');
-  const usd = p.get('usd');
-  document.getElementById('totalUsd').textContent = usd ? ('$' + usd) : 'xrocketXbsc wallet';
-  document.getElementById('addr').textContent = gramAddr || 'Buka dari menu Deposit di bot.';
+  document.getElementById('addrGram').textContent = gramAddr || '-';
+  document.getElementById('addrEvm').textContent = evmAddr || '-';
+  const opts = list.map(t => `<option value="${t.sym}">${icons[t.sym] || ''} ${t.sym} · saldo ${t.amt}</option>`).join('');
+  ['wToken','iToken','cFrom','cTo'].forEach(id => document.getElementById(id).innerHTML = opts);
 
-  const sheet = document.getElementById('sheet');
-  const statusEl = document.getElementById('status');
+  const sheets = ['sheetDeposit','sheetWithdraw','sheetInvoice','sheetConvert']
+    .map(id => document.getElementById(id));
+  function openSheet(id) {
+    sheets.forEach(el => el.classList.toggle('open', el.id === id));
+  }
+  document.getElementById('actDeposit').onclick = () => openSheet('sheetDeposit');
+  document.getElementById('actWithdraw').onclick = () => openSheet('sheetWithdraw');
+  document.getElementById('actInvoice').onclick = () => openSheet('sheetInvoice');
+  document.getElementById('actConvert').onclick = () => openSheet('sheetConvert');
+  document.querySelectorAll('[data-close]').forEach(el => el.onclick = () =>
+    sheets.forEach(x => x.classList.remove('open')));
+
+  let botConnected = false;
+  document.getElementById('connectBot').onclick = () => {
+    botConnected = !botConnected;
+    const el = document.getElementById('connected');
+    const btn = document.getElementById('connectBot');
+    el.style.display = botConnected ? 'block' : 'none';
+    if (botConnected) el.textContent = '🔗 Wallet bot terhubung: ' + (gramAddr || '-');
+    btn.textContent = botConnected ? 'Putuskan wallet bot'
+      : '🔗 Connect wallet bot saya (xrocketXbsc)';
+  };
+
+  function submit(data) {
+    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.sendData) {
+      Telegram.WebApp.sendData(JSON.stringify(data));
+      Telegram.WebApp.close();
+    } else {
+      alert('Buka mini app dari tombol 🚀 Mini App di bawah chat bot supaya aksi ini terkirim.');
+    }
+  }
+  document.getElementById('wSend').onclick = () => submit({action:'withdraw',
+    token: document.getElementById('wToken').value,
+    amount: document.getElementById('wAmount').value,
+    address: document.getElementById('wAddress').value,
+    memo: document.getElementById('wMemo').value});
+  document.getElementById('iSend').onclick = () => submit({action:'invoice',
+    kind: document.getElementById('iKind').value,
+    token: document.getElementById('iToken').value,
+    amount: document.getElementById('iAmount').value,
+    description: document.getElementById('iDesc').value});
+  document.getElementById('cSend').onclick = () => submit({action:'convert',
+    from: document.getElementById('cFrom').value,
+    to: document.getElementById('cTo').value,
+    amount: document.getElementById('cAmount').value});
+
   const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
     manifestUrl: new URL('tonconnect-manifest.json', location.href).href,
     buttonRootId: 'ton-connect'
@@ -92,9 +159,7 @@
     const el = document.getElementById('connected');
     if (wallet && wallet.account) {
       el.style.display = 'block';
-      el.textContent = '🔗 Wallet terhubung: ' + wallet.account.address;
-    } else {
-      el.style.display = 'none';
+      el.textContent = '🔗 Wallet eksternal terhubung: ' + wallet.account.address;
     }
   });
   if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
