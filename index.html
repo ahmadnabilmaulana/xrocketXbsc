@@ -2,73 +2,101 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deposit GRAM · xrocketXbsc</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>xrocketXbsc</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 <style>
-  body{font-family:system-ui,sans-serif;background:#0b0e14;color:#e6e9f0;margin:0;padding:20px}
-  .card{max-width:420px;margin:0 auto;background:#151a24;border:1px solid #232b3a;border-radius:16px;padding:20px}
-  h1{font-size:20px;margin:0 0 4px}
-  .sub{color:#8b94a7;font-size:13px;margin-bottom:16px}
-  label{font-size:13px;color:#8b94a7;display:block;margin:14px 0 6px}
-  input{width:100%;box-sizing:border-box;background:#0b0e14;border:1px solid #2a3347;color:#e6e9f0;border-radius:10px;padding:12px;font-size:16px}
-  .addr{word-break:break-all;font-size:12px;background:#0b0e14;border:1px solid #232b3a;border-radius:10px;padding:10px}
-  button{width:100%;margin-top:18px;background:#2ea6ff;color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600}
-  button:disabled{opacity:.45}
-  #status{margin-top:14px;font-size:13px;color:#8b94a7;min-height:18px}
-  #ton-connect{margin-top:6px}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#0b0e14;color:#eef1f6;margin:0;padding:16px 16px 96px}
+  .head{display:flex;justify-content:space-between;align-items:center}
+  .brand{font-weight:700;font-size:18px}
+  .brand span{color:#2ea6ff}
+  #ton-connect{transform:scale(.92);transform-origin:right center}
+  .total{margin:26px 0 4px;font-size:13px;color:#8b94a7}
+  .balance{font-size:34px;font-weight:800;letter-spacing:-.5px}
+  .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+  .act{background:#151a24;border:1px solid #232b3a;border-radius:16px;padding:14px 4px;text-align:center;font-size:12px;color:#cfd6e4;cursor:pointer}
+  .act .ic{font-size:20px;display:block;margin-bottom:6px}
+  .act:active{background:#1b2231}
+  h2{font-size:15px;margin:18px 0 10px}
+  .token{display:flex;align-items:center;gap:12px;background:#151a24;border:1px solid #232b3a;border-radius:16px;padding:14px;margin-bottom:10px}
+  .dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:#0b0e14}
+  .token .name{font-weight:600}
+  .token .net{font-size:12px;color:#8b94a7}
+  .token .amt{margin-left:auto;font-weight:700;text-align:right}
+  .sheet{display:none;position:fixed;inset:auto 0 0 0;background:#121722;border-top:1px solid #232b3a;border-radius:20px 20px 0 0;padding:20px;z-index:5}
+  .sheet.open{display:block}
+  .sheet h3{margin:0 0 12px}
+  label{font-size:13px;color:#8b94a7;display:block;margin:12px 0 6px}
+  input,select{width:100%;background:#0b0e14;border:1px solid #2a3347;color:#eef1f6;border-radius:12px;padding:13px;font-size:16px}
+  .addr{word-break:break-all;font-size:12px;background:#0b0e14;border:1px solid #232b3a;border-radius:12px;padding:11px}
+  button.main{width:100%;margin-top:16px;background:#2ea6ff;color:#fff;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700}
+  button.main:disabled{opacity:.45}
+  button.ghost{width:100%;margin-top:8px;background:none;color:#8b94a7;border:0;padding:10px;font-size:14px}
+  #status{margin-top:12px;font-size:13px;color:#8b94a7;min-height:18px}
+  .note{font-size:12px;color:#8b94a7;margin-top:14px;line-height:1.5}
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>💎 Deposit GRAM</h1>
-  <div class="sub">xrocketXbsc · connect wallet, lalu kirim ke alamat deposit kamu</div>
+<div class="head">
+  <div class="brand">xrocket<span>X</span>bsc</div>
   <div id="ton-connect"></div>
+</div>
+<div class="total">Saldo bot kamu</div>
+<div class="balance" id="totalUsd">—</div>
+<div class="actions">
+  <div class="act" id="actDeposit"><span class="ic">⬇️</span>Deposit</div>
+  <div class="act" data-bot="Withdraw"><span class="ic">⬆️</span>Withdraw</div>
+  <div class="act" data-bot="Invoice"><span class="ic">🧾</span>Invoice</div>
+  <div class="act" data-bot="Convert"><span class="ic">🔄</span>Convert</div>
+</div>
+<h2>Aset</h2>
+<div id="tokens"></div>
+<div class="addr" id="connected" style="display:none;margin-top:14px"></div>
+<p class="note">Saldo ditampilkan dari bot saat mini app dibuka. Connect wallet di kanan atas buat menghubungkan wallet GRAM kamu. Deposit dikirim manual ke alamat deposit kamu. Withdraw, invoice, dan convert dilakukan dari menu bot.</p>
+
+<div class="sheet" id="sheet">
+  <h3>💎 Deposit GRAM</h3>
   <label>Alamat deposit kamu</label>
   <div class="addr" id="addr">-</div>
-  <label>Jumlah GRAM (min 0.01)</label>
-  <input id="amount" type="number" step="0.01" min="0.01" placeholder="0.1">
-  <button id="send" disabled>Kirim deposit</button>
+  <p class="note">Kirim GRAM atau USDT (jetton GRAM) ke alamat di atas dari wallet mana pun, minimal 0.01. Saldo bot terkredit otomatis ±1 menit.</p>
+  <button class="ghost" id="close">Tutup</button>
   <div id="status"></div>
 </div>
+
 <script>
-  const params = new URLSearchParams(location.search);
-  const depositAddress = params.get('addr') || '';
-  document.getElementById('addr').textContent = depositAddress || 'Alamat tidak ditemukan, buka dari menu Deposit di bot.';
+  const p = new URLSearchParams(location.search);
+  const gramAddr = p.get('addr') || '';
+  const evmAddr = p.get('evm') || '';
+  const icons = {BNB:'🟡',USDT:'🟢',USDC:'🔵',GRAM:'💎','USDT-GRAM':'🟢',POL:'🟣','USDT-POL':'🟢','USDC-POL':'🔵'};
+  const nets = {BNB:'BSC',USDT:'BSC',USDC:'BSC',GRAM:'GRAM','USDT-GRAM':'GRAM',POL:'Polygon','USDT-POL':'Polygon','USDC-POL':'Polygon'};
+  const list = (p.get('b') || 'GRAM:0,USDT-GRAM:0,BNB:0,USDT:0,USDC:0,POL:0,USDT-POL:0,USDC-POL:0')
+    .split(',').map(s => { const [sym, amt] = s.split(':'); return {sym, amt: amt || '0'}; });
+  document.getElementById('tokens').innerHTML = list.map(t =>
+    `<div class="token"><div class="dot">${icons[t.sym] || '🪙'}</div>
+     <div><div class="name">${t.sym}</div><div class="net">${nets[t.sym] || ''}</div></div>
+     <div class="amt">${t.amt}</div></div>`).join('');
+  const usd = p.get('usd');
+  document.getElementById('totalUsd').textContent = usd ? ('$' + usd) : 'xrocketXbsc wallet';
+  document.getElementById('addr').textContent = gramAddr || 'Buka dari menu Deposit di bot.';
+
+  const sheet = document.getElementById('sheet');
   const statusEl = document.getElementById('status');
-  const sendBtn = document.getElementById('send');
   const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
     manifestUrl: new URL('tonconnect-manifest.json', location.href).href,
     buttonRootId: 'ton-connect'
   });
   tonConnectUI.onStatusChange(wallet => {
-    sendBtn.disabled = !wallet || !depositAddress;
-    statusEl.textContent = wallet ? 'Wallet terhubung. Masukkan jumlah lalu kirim.' : '';
-  });
-  sendBtn.onclick = async () => {
-    const amount = parseFloat(document.getElementById('amount').value);
-    if (!depositAddress) { statusEl.textContent = 'Alamat deposit kosong.'; return; }
-    if (!(amount >= 0.01)) { statusEl.textContent = 'Jumlah minimal 0.01 GRAM.'; return; }
-    sendBtn.disabled = true;
-    statusEl.textContent = 'Menunggu persetujuan di wallet…';
-    try {
-      await tonConnectUI.sendTransaction({
-        validUntil: Math.floor(Date.now() / 1000) + 300,
-        messages: [{
-          address: depositAddress,
-          amount: String(Math.round(amount * 1e9))
-        }]
-      });
-      statusEl.textContent = '✅ Terkirim. Saldo bot terkredit otomatis dalam ±1 menit.';
-      if (window.Telegram && Telegram.WebApp) Telegram.WebApp.HapticFeedback.notificationOccurred('success');
-    } catch (e) {
-      statusEl.textContent = 'Dibatalkan atau gagal: ' + (e && e.message ? e.message : e);
-    } finally {
-      sendBtn.disabled = false;
+    const el = document.getElementById('connected');
+    if (wallet && wallet.account) {
+      el.style.display = 'block';
+      el.textContent = '🔗 Wallet terhubung: ' + wallet.account.address;
+    } else {
+      el.style.display = 'none';
     }
-  };
-  if (window.Telegram && Telegram.WebApp) Telegram.WebApp.ready();
+  });
+  if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
 </script>
 </body>
 </html>
